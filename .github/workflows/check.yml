@@ -1,0 +1,20 @@
+name: check
+on:
+  pull_request:
+  merge_group:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Show what is being tested
+        run: git log --oneline -12 && head -50 *.txt
+      - name: Keep the queue busy
+        if: github.event_name == 'merge_group'
+        run: sleep 75
+      - name: Fail in the queue only when asked
+        if: github.event_name == 'merge_group'
+        run: test ! -e fail-in-queue.txt
